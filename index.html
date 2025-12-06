@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Shillong Teer Online</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --primary: #6c5ce7; --bg: #f5f6fa; --white: #ffffff; --green: #00b894; --red: #ff7675; }
+        * { box-sizing: border-box; font-family: sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { margin: 0; background: var(--bg); padding-bottom: 80px; user-select: none; }
+        .header { background: linear-gradient(135deg, var(--primary), #a29bfe); padding: 20px 20px 50px 20px; border-radius: 0 0 30px 30px; color: white; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        .balance-badge { background: rgba(255,255,255,0.25); padding: 5px 15px; border-radius: 50px; font-weight: bold; border: 1px solid rgba(255,255,255,0.3); }
+        .container { margin-top: -35px; padding: 0 15px; }
+        .card { background: white; border-radius: 15px; padding: 15px; margin-bottom: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .res-row { display: flex; gap: 10px; text-align: center; }
+        .res-box { background: #f1f2f6; padding: 10px; border-radius: 10px; flex: 1; }
+        .res-num { font-size: 28px; font-weight: bold; color: var(--primary); display: block; }
+        input, select { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; margin-bottom: 10px; outline: none; }
+        .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; color: white; }
+        .btn-m { background: var(--primary); } .btn-g { background: var(--green); } .btn-r { background: var(--red); }
+        .nav { position: fixed; bottom: 0; width: 100%; background: white; height: 65px; display: flex; justify-content: space-around; align-items: center; border-radius: 20px 20px 0 0; box-shadow: 0 -5px 10px rgba(0,0,0,0.05); z-index: 999; }
+        .nav-item { text-align: center; color: #b2bec3; font-size: 10px; width: 25%; }
+        .nav-item.active { color: var(--primary); font-weight: bold; }
+        .hidden { display: none; } .fade { animation: fadeIn 0.4s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div>
+            <div style="font-size: 18px; font-weight: bold;">🎯 Shillong Online</div>
+            <div style="font-size: 11px; opacity: 0.9;">ID: <span id="userIdDisplay">...</span></div>
+        </div>
+        <div class="balance-badge">৳ <span id="displayBal">Loading...</span></div>
+    </div>
+
+    <div class="container">
+        <!-- HOME -->
+        <div id="home" class="fade">
+            <div style="background: #fff3cd; color: #856404; padding: 8px; border-radius: 8px; margin-bottom: 15px; display:flex; align-items:center;">
+                <i class="fas fa-bullhorn" style="margin-right:10px;"></i>
+                <marquee id="userNotice">Loading Notice...</marquee>
+            </div>
+            <div class="card">
+                <h3>📢 লাইভ রেজাল্ট</h3>
+                <div class="res-row">
+                    <div class="res-box"><small>FR (3:45)</small><span class="res-num" id="liveFR">--</span></div>
+                    <div class="res-box"><small>SR (4:45)</small><span class="res-num" id="liveSR">--</span></div>
+                </div>
+            </div>
+            <div class="card" style="background: linear-gradient(135deg, #00b09b, #96c93d); color: white;">
+                <h3>🚀 ১ টাকায় ৮০ গুণ!</h3>
+                <p style="font-size:13px; opacity:0.9">অনলাইনে খেলুন এবং সাথে সাথে পেমেন্ট নিন।</p>
+                <button onclick="switchTab('booking')" style="background: white; color: #00b09b; border: none; padding: 8px 20px; border-radius: 20px; font-weight: bold;">Play Now</button>
+            </div>
+        </div>
+
+        <!-- BOOKING -->
+        <div id="booking" class="hidden fade">
+            <div class="card">
+                <h3>📝 টিকিট কাটুন</h3>
+                <select id="roundSelect"><option value="FR">First Round (FR)</option><option value="SR">Second Round (SR)</option></select>
+                <div style="display:flex; gap:10px;">
+                    <input type="number" id="betNum" placeholder="Number (00-99)">
+                    <input type="number" id="betAm" placeholder="Amount (Min 1)">
+                </div>
+                <div style="text-align:center; margin-bottom:10px; font-size:12px; color:#555">Win Amount: <b>৳ <span id="winCalc">0</span></b></div>
+                <button class="btn btn-m" id="btnPlaceBet">Confirm Booking</button>
+            </div>
+            <div class="card">
+                <h3>📜 আমার টিকিট</h3>
+                <div id="betList">Loading...</div>
+            </div>
+        </div>
+
+        <!-- WALLET -->
+        <div id="wallet" class="hidden fade">
+            <div class="card">
+                <h3>💰 ডিপোজিট</h3>
+                <input type="number" id="depAmount" placeholder="Amount">
+                <button class="btn btn-g" onclick="payNow()">Pay Now</button>
+                <div id="verifyBox" style="display:none; margin-top:10px;">
+                    <input type="text" id="txnId" placeholder="Enter Transaction ID">
+                    <button class="btn btn-m" onclick="submitDep()">Submit ID</button>
+                </div>
+            </div>
+            <div class="card">
+                <h3>🏦 উইথড্র (Min 80)</h3>
+                <input type="text" id="withUpi" placeholder="Your UPI/Number">
+                <input type="number" id="withAmount" placeholder="Amount">
+                <button class="btn btn-r" onclick="submitWith()">Withdraw</button>
+            </div>
+            <div class="card">
+                <h3>লেনদেন হিস্ট্রি</h3>
+                <div id="txList">Loading...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nav -->
+    <div class="nav">
+        <div class="nav-item active" onclick="switchTab('home', this)"><i class="fas fa-home fa-lg"></i><br>Home</div>
+        <div class="nav-item" onclick="switchTab('booking', this)"><i class="fas fa-ticket-alt fa-lg"></i><br>Bet</div>
+        <div class="nav-item" onclick="switchTab('wallet', this)"><i class="fas fa-wallet fa-lg"></i><br>Wallet</div>
+    </div>
+
+    <!-- FIREBASE MODULE -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+        import { getDatabase, ref, set, onValue, push, update, get, onDisconnect } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDuSWFf3zi6dQ2lj7NMyemAoa_szrcQMtA",
+            authDomain: "shillong-teer-smart.firebaseapp.com",
+            databaseURL: "https://shillong-teer-smart-default-rtdb.firebaseio.com",
+            projectId: "shillong-teer-smart",
+            storageBucket: "shillong-teer-smart.firebasestorage.app",
+            messagingSenderId: "774875239254",
+            appId: "1:774875239254:web:838ef436873dcfa6d1bcf7",
+            measurementId: "G-ENDRRTP4FX"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // --- USER IDENTITY SYSTEM ---
+        let userId = localStorage.getItem('teer_uid');
+        if (!userId) {
+            userId = 'user_' + Math.floor(Math.random() * 1000000);
+            localStorage.setItem('teer_uid', userId);
+        }
+        document.getElementById('userIdDisplay').innerText = userId;
+        let myBalance = 0;
+        let adminUpi = "";
+
+        // --- PRESENCE SYSTEM (ACTIVE USER) ---
+        // This tells Firebase: "I am connected"
+        // When disconnected, Firebase removes this node automatically
+        const connectedRef = ref(db, ".info/connected");
+        const myStatusRef = ref(db, "status/" + userId);
+
+        onValue(connectedRef, (snap) => {
+            if (snap.val() === true) {
+                set(myStatusRef, true);
+                onDisconnect(myStatusRef).remove();
+            }
+        });
+
+        // --- LISTENERS ---
+        onValue(ref(db, 'users/' + userId + '/balance'), (snapshot) => {
+            myBalance = snapshot.val() || 0;
+            document.getElementById('displayBal').innerText = myBalance;
+        });
+
+        onValue(ref(db, 'settings'), (snapshot) => {
+            const data = snapshot.val() || {};
+            document.getElementById('liveFR').innerText = data.fr || '--';
+            document.getElementById('liveSR').innerText = data.sr || '--';
+            document.getElementById('userNotice').innerText = data.notice || 'Welcome!';
+            adminUpi = data.upi || '';
+        });
+
+        onValue(ref(db, 'global_bets'), (snapshot) => {
+            let html = '';
+            snapshot.forEach((child) => {
+                let bet = child.val();
+                if(bet.uid === userId) {
+                    let col = bet.status==='Win'?'green':(bet.status==='Lost'?'red':'orange');
+                    html = `<div style="display:flex; justify-content:space-between; border-bottom:1px solid #eee; padding:8px;">
+                        <div><b>${bet.round}</b> - ${bet.number}</div>
+                        <div>৳${bet.amount}</div>
+                        <div style="color:${col}; font-weight:bold">${bet.status}</div>
+                    </div>` + html;
+                }
+            });
+            document.getElementById('betList').innerHTML = html || '<div style="text-align:center">No Bets</div>';
+        });
+
+        onValue(ref(db, 'global_txs'), (snapshot) => {
+            let html = '';
+            snapshot.forEach((child) => {
+                let tx = child.val();
+                if(tx.uid === userId) {
+                    let col = tx.status==='Approved'?'green':(tx.status==='Rejected'?'red':'orange');
+                    html = `<div style="display:flex; justify-content:space-between; border-bottom:1px solid #eee; padding:8px;">
+                        <div>${tx.type}</div>
+                        <div>৳${tx.amount}</div>
+                        <div style="color:${col}">${tx.status}</div>
+                    </div>` + html;
+                }
+            });
+            document.getElementById('txList').innerHTML = html;
+        });
+
+        // --- ACTIONS ---
+        window.placeBet = function() {
+            let r = document.getElementById('roundSelect').value;
+            let n = document.getElementById('betNum').value;
+            let a = parseInt(document.getElementById('betAm').value);
+
+            if(!n || n<0 || n>99) return alert("Invalid Number");
+            if(!a || a<1) return alert("Min 1 Taka");
+            if(a > myBalance) return alert("Low Balance");
+
+            update(ref(db, 'users/' + userId), { balance: myBalance - a });
+            push(ref(db, 'global_bets'), {
+                uid: userId,
+                round: r,
+                number: n,
+                amount: a,
+                status: 'Running',
+                time: new Date().toLocaleTimeString()
+            });
+            alert("Success!");
+            document.getElementById('betNum').value = '';
+            document.getElementById('betAm').value = '';
+        }
+
+        window.payNow = function() {
+            if(!adminUpi) return alert("Admin UPI not set yet");
+            let a = document.getElementById('depAmount').value;
+            if(!a) return alert("Enter Amount");
+            window.location.href = `upi://pay?pa=${adminUpi}&pn=Teer&am=${a}&cu=INR`;
+            document.getElementById('verifyBox').style.display = 'block';
+        }
+
+        window.submitDep = function() {
+            let a = parseInt(document.getElementById('depAmount').value);
+            let id = document.getElementById('txnId').value;
+            if(!id) return alert("Enter TxID");
+
+            push(ref(db, 'global_txs'), {
+                uid: userId,
+                type: 'Deposit',
+                amount: a,
+                details: id,
+                status: 'Pending',
+                time: new Date().toLocaleTimeString()
+            });
+            alert("Submitted!");
+            document.getElementById('verifyBox').style.display = 'none';
+        }
+
+        window.submitWith = function() {
+            let upi = document.getElementById('withUpi').value;
+            let a = parseInt(document.getElementById('withAmount').value);
+            if(a < 80) return alert("Min 80");
+            if(a > myBalance) return alert("Low Balance");
+
+            update(ref(db, 'users/' + userId), { balance: myBalance - a });
+            push(ref(db, 'global_txs'), {
+                uid: userId,
+                type: 'Withdraw',
+                amount: a,
+                details: upi,
+                status: 'Pending',
+                time: new Date().toLocaleTimeString()
+            });
+            alert("Withdraw Requested!");
+        }
+
+        document.getElementById('btnPlaceBet').onclick = window.placeBet;
+        document.getElementById('betAm').addEventListener('input', (e) => document.getElementById('winCalc').innerText = e.target.value * 80);
+        
+        window.switchTab = function(id, el) {
+            document.querySelectorAll('.hidden, .fade').forEach(d => { if(d.parentElement.classList.contains('container')) d.classList.add('hidden'); });
+            document.getElementById(id).classList.remove('hidden');
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            el.classList.add('active');
+        }
+    </script>
+</body>
+</html>
